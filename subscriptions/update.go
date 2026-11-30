@@ -2,6 +2,7 @@ package subscriptions
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/huysamen/payfast-go/types"
 )
@@ -27,8 +28,13 @@ func (c *Client) Update(token string, payload UpdateSubscriptionReq) (subscripti
 	}
 
 	if rsp.Code == 200 {
+		data, ok := rsp.Data.Response.(map[string]any)
+		if !ok {
+			return nil, status, fmt.Errorf("unexpected update response: %v", rsp.Data.Response)
+		}
+
 		subscription = &types.Subscription{}
-		subscription.Copy(rsp.Data.Response.(map[string]any))
+		subscription.Copy(data)
 
 		return subscription, status, nil
 	}

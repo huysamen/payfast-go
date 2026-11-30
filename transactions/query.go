@@ -2,6 +2,7 @@ package transactions
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/huysamen/payfast-go/types"
 )
@@ -20,8 +21,13 @@ func (c *Client) Query(token string) (cs *types.CreditCardStatus, status int, er
 	}
 
 	if rsp.Code == 200 {
+		data, ok := rsp.Data.Response.(map[string]any)
+		if !ok {
+			return nil, status, fmt.Errorf("unexpected query response: %v", rsp.Data.Response)
+		}
+
 		cs := &types.CreditCardStatus{}
-		cs.Copy(rsp.Data.Response.(map[string]any))
+		cs.Copy(data)
 
 		return cs, status, nil
 	}
